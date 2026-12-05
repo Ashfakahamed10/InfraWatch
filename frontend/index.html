@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InfraWatch | Infrastructure Health Monitoring Platform</title>
+  <meta
+    name="description"
+    content="InfraWatch enterprise infrastructure health monitoring platform for servers, APIs, uptime, system performance, and logs."
+  />
+
+  <!-- Original InfraWatch SVG Favicon (Shield + Server Nodes + Pulse on Obsidian Black) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111318'/%3E%3Cpath d='M32 7L53 15.5V31.5C53 45.2 43.9 54.6 32 58.5C20.1 54.6 11 45.2 11 31.5V15.5L32 7Z' fill='%23252932' stroke='%23E32636' stroke-width='3'/%3E%3Crect x='22' y='19' width='20' height='5' rx='1.5' fill='%23F8F9FC'/%3E%3Ccircle cx='25' cy='21.5' r='1.2' fill='%23E32636'/%3E%3Cpath d='M16 35H23L26.5 27L31.5 43L36 31L39 35H48' fill='none' stroke='%23E32636' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+
+  <!-- Enterprise Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <a href="#overview" class="brand-lockup" data-nav="overview">
+          <!-- Original InfraWatch Shield + Server + Heartbeat SVG Logo -->
+          <svg
+            class="brand-logo"
+            viewBox="0 0 64 64"
+            width="38"
+            height="38"
+            role="img"
+            aria-label="InfraWatch Shield Logo"
+          >
+            <rect width="64" height="64" rx="14" fill="#111318" stroke="#252932" stroke-width="2" />
+            <path
+              d="M32 7L53 15.5V31.5C53 45.2 43.9 54.6 32 58.5C20.1 54.6 11 45.2 11 31.5V15.5L32 7Z"
+              fill="#252932"
+              stroke="#E32636"
+              stroke-width="2.6"
+            />
+            <rect x="21" y="18" width="22" height="5.5" rx="1.5" fill="#F8F9FC" />
+            <circle cx="24.5" cy="20.75" r="1.3" fill="#E32636" />
+            <circle cx="28.5" cy="20.75" r="1.3" fill="#252932" />
+            <path
+              d="M15 35.5H22.5L26.5 26.5L31.5 43.5L36.5 31L39.5 35.5H49"
+              fill="none"
+              stroke="#E32636"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name">Infra<span class="brand-accent">Watch</span></span>
+            <span class="brand-tagline">HEALTH &amp; OPS CONSOLE</span>
+          </div>
+        </a>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation">
+          &times;
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">MONITORING</div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="overview">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+          </span>
+          <span>Overview</span>
+        </button>
+
+        <button class="nav-item" data-view="servers">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="7" rx="2" />
+              <rect x="2" y="14" width="20" height="7" rx="2" />
+              <line x1="6" y1="6.5" x2="6.01" y2="6.5" />
+              <line x1="6" y1="17.5" x2="6.01" y2="17.5" />
+            </svg>
+          </span>
+          <span>Servers</span>
+          <span id="navServersBadge" class="nav-pill">8</span>
+        </button>
+
+        <button class="nav-item" data-view="services">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+          </span>
+          <span>Services &amp; APIs</span>
+        </button>
+
+        <button class="nav-item" data-view="metrics">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+          </span>
+          <span>Performance</span>
+        </button>
+
+        <button class="nav-item" data-view="logs">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="14" y2="17" />
+            </svg>
+          </span>
+          <span>Activity Logs</span>
+        </button>
+
+        <button class="nav-item" data-view="alerts">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </span>
+          <span>Alerts</span>
+          <span id="navAlertsBadge" class="nav-pill nav-pill-crimson">3</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="telemetry-legend">
+          <div class="legend-title">Telemetry Sources</div>
+          <div class="legend-row">
+            <span class="source-badge source-live">LIVE CHECK</span>
+            <span>Real API &amp; Host</span>
+          </div>
+          <div class="legend-row">
+            <span class="source-badge source-sim">SIMULATED</span>
+            <span>Fleet Sample Data</span>
+          </div>
+        </div>
+
+        <button id="openLoginModalBtn" class="operator-card" type="button">
+          <div class="operator-avatar">OP</div>
+          <div class="operator-meta">
+            <span class="operator-name">DevOps Operator</span>
+            <span class="operator-role">View Login Screen</span>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="main-wrapper">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Infrastructure Overview</h1>
+            <p id="pageSubtitle" class="page-subtitle">
+              Real-time backend health checks &amp; simulated multi-region fleet telemetry
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div id="apiStatusPill" class="api-pill status-healthy" title="Live /api/health connection">
+            <span class="pulse-dot"></span>
+            <span id="apiStatusText">API: CHECKING...</span>
+          </div>
+
+          <label class="auto-refresh-toggle" title="Automatically refresh every 15 seconds">
+            <input type="checkbox" id="autoRefreshToggle" checked />
+            <span>Auto 15s</span>
+          </label>
+
+          <div class="notification-wrapper">
+            <button id="notifBellBtn" class="icon-btn bell-btn" aria-label="Notifications">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span id="notifCountBadge" class="bell-badge">3</span>
+            </button>
+            <div id="notifDropdown" class="notif-dropdown hidden" role="region" aria-label="Notifications">
+              <div class="notif-header">
+                <span>Active Notifications</span>
+                <button id="clearNotifBtn" class="text-btn" type="button">Acknowledge</button>
+              </div>
+              <div id="notifList" class="notif-list"></div>
+            </div>
+          </div>
+
+          <button id="refreshBtn" class="btn-primary" type="button">
+            <svg
+              id="refreshIcon"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+            >
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>Refresh Monitoring</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Sync Metadata Bar -->
+      <div class="sync-strip">
+        <span>Last sync: <strong id="lastUpdatedText">--</strong></span>
+        <span>Backend Host: <strong id="backendHostText">--</strong></span>
+        <span>Log Volume: <strong id="logVolumeText">Checking...</strong></span>
+      </div>
+
+      <!-- Critical Alert Banner -->
+      <div id="criticalBanner" class="critical-banner hidden" role="alert">
+        <div class="critical-banner-content">
+          <span class="status-badge badge-critical">CRITICAL ALERT</span>
+          <span id="criticalBannerText">dr-backup-vault-02 is offline. Snapshot sync returned HTTP 503.</span>
+        </div>
+        <button id="dismissBannerBtn" class="text-btn" type="button">Dismiss</button>
+      </div>
+
+      <!-- ==================== DASHBOARD CONTENT ==================== -->
+      <main class="content-area">
+        <!-- SECTION: KPI OVERVIEW CARDS -->
+        <section class="view-section" data-sections="overview">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Servers</span>
+                <span class="source-badge source-sim">MIXED</span>
+              </div>
+              <div id="kpiTotalServers" class="kpi-value">--</div>
+              <div class="kpi-foot">Across 4 availability zones</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Active Servers</span>
+                <span class="dot-indicator dot-green"></span>
+              </div>
+              <div id="kpiActiveServers" class="kpi-value text-green">--</div>
+              <div id="kpiHealthySub" class="kpi-foot">-- healthy, -- warning</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Offline Servers</span>
+                <span class="dot-indicator dot-red"></span>
+              </div>
+              <div id="kpiOfflineServers" class="kpi-value text-red">--</div>
+              <div class="kpi-foot">Requires immediate inspection</div>
+            </article>
+
+            <article class="kpi-card kpi-highlight">
+              <div class="kpi-header">
+                <span class="kpi-label">Critical Alerts</span>
+                <span class="source-badge source-sim">SIMULATED</span>
+              </div>
+              <div id="kpiCriticalAlerts" class="kpi-value text-red">--</div>
+              <div id="kpiTotalAlertsSub" class="kpi-foot">-- total active incidents</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">System Uptime</span>
+                <span class="dot-indicator dot-green"></span>
+              </div>
+              <div id="kpiUptime" class="kpi-value">--%</div>
+              <div class="kpi-foot">30-day rolling SLA target: 99.9%</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">API Health Status</span>
+                <span class="source-badge source-live">LIVE CHECK</span>
+              </div>
+              <div id="kpiApiHealth" class="kpi-value text-green">--</div>
+              <div id="kpiApiLatency" class="kpi-foot">Latency: -- ms</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- SECTION: SYSTEM PERFORMANCE & CHARTS -->
+        <section class="view-section" data-sections="overview metrics">
+          <div class="section-header">
+            <div>
+              <h2>System Performance &amp; Network Telemetry</h2>
+              <p>CPU, memory, disk utilization, and real-time network throughput</p>
+            </div>
+            <span class="source-badge source-sim">LIVE + SIMULATED METRICS</span>
+          </div>
+
+          <!-- Resource Utilization Summary Bars -->
+          <div class="resource-grid">
+            <article class="panel resource-card">
+              <div class="resource-top">
+                <span class="resource-title">CPU Usage</span>
+                <span id="cpuAvgValue" class="resource-pct">--%</span>
+              </div>
+              <div class="progress-track">
+                <div id="cpuAvgBar" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <p class="resource-note">Fleet average across active nodes</p>
+            </article>
+
+            <article class="panel resource-card">
+              <div class="resource-top">
+                <span class="resource-title">Memory Usage</span>
+                <span id="memAvgValue" class="resource-pct">--%</span>
+              </div>
+              <div class="progress-track">
+                <div id="memAvgBar" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <p class="resource-note">RAM allocation &amp; cache pressure</p>
+            </article>
+
+            <article class="panel resource-card">
+              <div class="resource-top">
+                <span class="resource-title">Disk Usage</span>
+                <span id="diskAvgValue" class="resource-pct">--%</span>
+              </div>
+              <div class="progress-track">
+                <div id="diskAvgBar" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <p class="resource-note">Root &amp; persistent storage volumes</p>
+            </article>
+
+            <article class="panel resource-card">
+              <div class="resource-top">
+                <span class="resource-title">Network Status</span>
+                <span id="netStatusBadge" class="status-badge badge-healthy">OPERATIONAL</span>
+              </div>
+              <div class="network-mini-stats">
+                <div><span>Throughput:</span> <strong id="netThroughputVal">-- Mbps</strong></div>
+                <div><span>Packet Loss:</span> <strong id="netLossVal">--%</strong></div>
+                <div><span>DNS Latency:</span> <strong id="netDnsVal">-- ms</strong></div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Monitoring Charts -->
+          <div class="charts-grid">
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <h3>CPU &amp; Memory Utilization Trend</h3>
+                <span class="panel-meta">Last 45 minutes (UTC)</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="resourceChart"></canvas>
+              </div>
+            </article>
+
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <h3>Network Ingress vs Egress</h3>
+                <span id="networkGatewayLabel" class="panel-meta">infrawatch-network</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="networkChart"></canvas>
+              </div>
+            </article>
+
+            <article class="panel chart-panel chart-panel-sm">
+              <div class="panel-header">
+                <h3>Fleet Health Distribution</h3>
+                <span class="panel-meta">Server status split</span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="fleetChart"></canvas>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- SECTION: SERVERS MONITOR -->
+        <section class="view-section" data-sections="overview servers">
+          <div class="section-header">
+            <div>
+              <h2>Managed Server Fleet</h2>
+              <p>Node health, resource utilization, and live container host telemetry</p>
+            </div>
+            <div class="section-controls">
+              <input
+                id="serverSearchInput"
+                class="search-input"
+                type="search"
+                placeholder="Filter by server, IP, or region..."
+                aria-label="Filter servers"
+              />
+              <select id="serverStatusFilter" class="filter-select" aria-label="Filter server status">
+                <option value="all">All Statuses</option>
+                <option value="online">Online</option>
+                <option value="warning">Warning</option>
+                <option value="offline">Offline</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="panel table-panel">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Server</th>
+                    <th>Status</th>
+                    <th>Region / IP</th>
+                    <th>CPU</th>
+                    <th>Memory</th>
+                    <th>Disk</th>
+                    <th>Uptime</th>
+                    <th>Source</th>
+                  </tr>
+                </thead>
+                <tbody id="serversTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: SERVICES & API AVAILABILITY -->
+        <section class="view-section" data-sections="overview services">
+          <div class="section-header">
+            <div>
+              <h2>Service &amp; API Health Monitoring</h2>
+              <p>Live endpoint probes and microservice availability indicators</p>
+            </div>
+          </div>
+
+          <div id="servicesGrid" class="services-grid"></div>
+        </section>
+
+        <!-- SECTION: ALERTS & NOTIFICATIONS -->
+        <section class="view-section" data-sections="overview alerts">
+          <div class="section-header">
+            <div>
+              <h2>Active Alerts &amp; Incidents</h2>
+              <p>Prioritized warnings and critical infrastructure notifications</p>
+            </div>
+          </div>
+          <div id="alertsContainer" class="alerts-grid"></div>
+        </section>
+
+        <!-- SECTION: RECENT ACTIVITY LOGS -->
+        <section class="view-section" data-sections="overview logs">
+          <div class="section-header">
+            <div>
+              <h2>Recent Activity Logs</h2>
+              <p>Combined persistent Docker volume logs and infrastructure events</p>
+            </div>
+            <div class="section-controls">
+              <select id="logSeverityFilter" class="filter-select" aria-label="Filter log severity">
+                <option value="ALL">All Severities</option>
+                <option value="INFO">INFO</option>
+                <option value="WARNING">WARNING</option>
+                <option value="CRITICAL">CRITICAL</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="panel table-panel">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Severity</th>
+                    <th>Source</th>
+                    <th>Message</th>
+                    <th>Origin</th>
+                  </tr>
+                </thead>
+                <tbody id="logsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== OPERATOR LOGIN MODAL (BRANDING SHOWCASE) ==================== -->
+  <div id="loginModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="login-card">
+      <button id="closeLoginModalBtn" class="modal-close" type="button" aria-label="Close modal">&times;</button>
+      <div class="login-brand">
+        <svg viewBox="0 0 64 64" width="52" height="52" role="img" aria-label="InfraWatch Logo">
+          <rect width="64" height="64" rx="14" fill="#111318" stroke="#641E2B" stroke-width="2" />
+          <path
+            d="M32 7L53 15.5V31.5C53 45.2 43.9 54.6 32 58.5C20.1 54.6 11 45.2 11 31.5V15.5L32 7Z"
+            fill="#252932"
+            stroke="#E32636"
+            stroke-width="2.6"
+          />
+          <rect x="21" y="18" width="22" height="5.5" rx="1.5" fill="#F8F9FC" />
+          <circle cx="24.5" cy="20.75" r="1.3" fill="#E32636" />
+          <path
+            d="M15 35.5H22.5L26.5 26.5L31.5 43.5L36.5 31L39.5 35.5H49"
+            fill="none"
+            stroke="#E32636"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <h2 id="loginModalTitle">Infra<span class="brand-accent">Watch</span></h2>
+        <p>Enterprise Infrastructure Console Sign-In</p>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <label class="form-field">
+          <span>Operator Email</span>
+          <input type="email" value="operator@infrawatch.local" required />
+        </label>
+        <label class="form-field">
+          <span>Access Passkey</span>
+          <input type="password" value="••••••••••••" required />
+        </label>
+        <button type="submit" class="btn-primary btn-full">Enter Monitoring Console</button>
+        <p class="login-hint">Demo login preview — no real credentials are stored or transmitted.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+</body>
+</html>

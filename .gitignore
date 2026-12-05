@@ -1,0 +1,23 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Environment & secrets (never commit tokens or credentials)
+.env
+.env.*
+*.pem
+*.key
+
+# Runtime application logs (keep folder via .gitkeep)
+logs/*.log
+logs/*.log.*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
