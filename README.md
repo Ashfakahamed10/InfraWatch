@@ -150,11 +150,20 @@ git push -u origin main
 
 ## Screenshots
 
-> Add screenshots of your running dashboard inside the `screenshots/` directory and reference them here:
-> - `screenshots/dashboard-overview.png`
-> - `screenshots/servers-and-services.png`
-> - `screenshots/docker-containers-healthy.png`
+### 1. Infrastructure Overview Dashboard
+![InfraWatch Dashboard](screenshots/01-infrastructure-overview.png)
 
+### 2. System Performance & Network Telemetry
+![System Performance](screenshots/02-system-performance.png)
+
+### 3. Server Fleet Monitoring
+![Server Monitoring](screenshots/03-server-monitoring.png)
+
+### 4. Services & Alerts
+![Services and Alerts](screenshots/04-services-and-alerts.png)
+
+### 5. Docker Containers
+![Docker Containers](screenshots/05-docker-containers.png)
 ---
 
 ## Future Improvements
