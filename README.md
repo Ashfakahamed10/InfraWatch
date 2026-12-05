@@ -116,6 +116,22 @@ docker compose down
 
 ---
 
+## Docker Hub Images
+
+The InfraWatch application is published as two Docker images:
+
+| Component | Docker Hub Image |
+|---|---|
+| Backend API | [infrawatch-backend](https://hub.docker.com/r/ashfakahamed/infrawatch-backend) |
+| Frontend Dashboard | [infrawatch-frontend](https://hub.docker.com/r/ashfakahamed/infrawatch-frontend) |
+
+### Pull the Images
+
+```bash
+docker pull ashfakahamed/infrawatch-backend:1.0
+docker pull ashfakahamed/infrawatch-frontend:1.0
+```
+
 ## Publishing Custom Images to Docker Hub
 
 Replace `<your-dockerhub-username>` with your actual Docker Hub username:
